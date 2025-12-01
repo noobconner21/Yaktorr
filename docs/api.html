@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Yaktorr API Cheat Sheet</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f6f8fb; color: #1f2933; margin: 0; padding: 32px; }
+        h1 { margin-top: 0; }
+        code { background: #e9eef5; padding: 2px 4px; border-radius: 4px; }
+        pre { background: #0b1721; color: #e5e7eb; padding: 12px; border-radius: 6px; overflow-x: auto; }
+        .card { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 12px rgba(12, 22, 34, 0.06); }
+        .method { font-weight: bold; }
+        .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+        .post { background: #fee2e2; color: #b91c1c; }
+        .get { background: #dbeafe; color: #1d4ed8; }
+        ul { margin: 6px 0 10px 18px; }
+    </style>
+</head>
+<body>
+    <h1>Yaktorr API</h1>
+    <p>Backend runs at <code>http://localhost:8080</code> with the API group mounted at <code>/api</code>.</p>
+
+    <div class="card">
+        <span class="tag post">POST</span> <code>/api/add-magnet</code>
+        <p>Add a torrent using a magnet link. Returns an ID to poll and download.</p>
+        <div><strong>Request</strong> <code>application/json</code></div>
+        <pre>{
+  "magnet": "magnet:?xt=urn:btih:..."
+}</pre>
+        <div><strong>Response 200</strong></div>
+        <pre>{
+  "id": "string"
+}</pre>
+    </div>
+
+    <div class="card">
+        <span class="tag post">POST</span> <code>/api/upload-torrent</code>
+        <p>Upload a <code>.torrent</code> file. Returns an ID to poll and download.</p>
+        <div><strong>Request</strong> <code>multipart/form-data</code></div>
+        <ul>
+            <li><code>torrent</code> (file) &mdash; required</li>
+        </ul>
+        <div><strong>Response 200</strong></div>
+        <pre>{
+  "id": "string"
+}</pre>
+    </div>
+
+    <div class="card">
+        <span class="tag get">GET</span> <code>/api/status/:id</code>
+        <p>Check progress of a torrent by ID.</p>
+        <div><strong>Response 200</strong></div>
+        <pre>{
+  "id": "string",
+  "name": "ubuntu.iso",
+  "progress": 42,
+  "peers": 8,
+  "completed": false
+}</pre>
+    </div>
+
+    <div class="card">
+        <span class="tag get">GET</span> <code>/api/download/:id</code>
+        <p>Downloads a zip of the completed torrent contents. Returns a binary zip file.</p>
+    </div>
+</body>
+</html>
