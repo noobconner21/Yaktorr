@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/gin-gonic/gin"
+	"github.com/noobconner21/yaktorr/internal/config"
 	"github.com/noobconner21/yaktorr/internal/services"
 )
 
@@ -38,7 +39,12 @@ func UploadTorrentHandler(c *gin.Context) {
 		return
 	}
 
-	savePath := filepath.Join("internal/storage/torrents", file.Filename)
+	storageDir := "internal/storage/torrents"
+	if cfg := config.Current(); cfg != nil && cfg.TorrentStorageDir != "" {
+		storageDir = cfg.TorrentStorageDir
+	}
+
+	savePath := filepath.Join(storageDir, file.Filename)
 
 	if err := c.SaveUploadedFile(file, savePath); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save file"})

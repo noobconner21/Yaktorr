@@ -8,9 +8,10 @@ import (
 )
 
 type TorrentClient struct {
-	Client     *torrent.Client
-	TorrentMap map[string]*torrent.Torrent
-	MapLock    sync.RWMutex
+	Client      *torrent.Client
+	TorrentMap  map[string]*torrent.Torrent
+	MapLock     sync.RWMutex
+	DownloadDir string
 }
 
 var TClient *TorrentClient
@@ -29,8 +30,9 @@ func InitTorrentClient(downloadDir string) error {
 	}
 
 	TClient = &TorrentClient{
-		Client:     c,
-		TorrentMap: make(map[string]*torrent.Torrent),
+		Client:      c,
+		TorrentMap:  make(map[string]*torrent.Torrent),
+		DownloadDir: downloadDir,
 	}
 
 	log.Println("Torrent client initialized!..")
@@ -82,6 +84,13 @@ func AddTorrentFile(path string) (string, *torrent.Torrent, error) {
 	}()
 
 	return hash, t, nil
+}
+
+func GetDownloadDir() string {
+	if TClient == nil {
+		return ""
+	}
+	return TClient.DownloadDir
 }
 
 // Get torrent status

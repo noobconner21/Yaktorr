@@ -5,7 +5,7 @@ import (
 	"github.com/noobconner21/yaktorr/internal/api/handlers"
 )
 
-func SetupRouter() *gin.Engine {
+func SetupRouter(authMiddleware gin.HandlerFunc) *gin.Engine {
 	router := gin.Default()
 
 	// Serve docs so path works regardless of working directory.
@@ -16,7 +16,16 @@ func SetupRouter() *gin.Engine {
 		c.File(docsPagePath)
 	})
 
+	authGroup := router.Group("/auth")
+	{
+		authGroup.POST("/register", handlers.RegisterHandler)
+		authGroup.POST("/login", handlers.LoginHandler)
+	}
+
 	api := router.Group("/api")
+	if authMiddleware != nil {
+		api.Use(authMiddleware)
+	}
 	{
 		api.POST("/add-magnet", handlers.AddMagnetHandler)
 		api.POST("/upload-torrent", handlers.UploadTorrentHandler)

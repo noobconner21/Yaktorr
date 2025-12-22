@@ -6,6 +6,7 @@
     <style>
         body { font-family: Arial, sans-serif; background: #f6f8fb; color: #1f2933; margin: 0; padding: 32px; }
         h1 { margin-top: 0; }
+        h2 { margin-top: 32px; color: #0b1721; border-bottom: 2px solid #dde3ea; padding-bottom: 8px; }
         code { background: #e9eef5; padding: 2px 4px; border-radius: 4px; }
         pre { background: #0b1721; color: #e5e7eb; padding: 12px; border-radius: 6px; overflow-x: auto; }
         .card { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 12px rgba(12, 22, 34, 0.06); }
@@ -13,16 +14,82 @@
         .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
         .post { background: #fee2e2; color: #b91c1c; }
         .get { background: #dbeafe; color: #1d4ed8; }
+        .warning { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px; margin: 16px 0; border-radius: 4px; }
+        .info { background: #dbeafe; border-left: 4px solid #3b82f6; padding: 12px; margin: 16px 0; border-radius: 4px; }
         ul { margin: 6px 0 10px 18px; }
     </style>
 </head>
 <body>
     <h1>Yaktorr API</h1>
-    <p>Backend runs at <code>http://localhost:8080</code> with the API group mounted at <code>/api</code>.</p>
+    <p>Backend runs at <code>http://localhost:8080</code>. All <code>/api/*</code> routes require Supabase JWT authentication.</p>
+
+    <div class="warning">
+        <strong>⚠️ Authentication Required:</strong> All <code>/api/*</code> endpoints require an <code>Authorization: Bearer &lt;access_token&gt;</code> header. Use <code>/auth/register</code> or <code>/auth/login</code> to obtain a token.
+    </div>
+
+    <h2>🔐 Authentication Endpoints</h2>
+    <p>These endpoints proxy Supabase auth for user registration and login. They return Supabase session data including access and refresh tokens.</p>
+    <h2>🔐 Authentication Endpoints</h2>
+    <p>These endpoints proxy Supabase auth for user registration and login. They return Supabase session data including access and refresh tokens.</p>
+
+    <div class="card">
+        <span class="tag post">POST</span> <code>/auth/register</code>
+        <p>Register a new user account via Supabase. Returns session data with access token on success.</p>
+        <div><strong>Request</strong> <code>application/json</code></div>
+        <pre>{
+  "email": "user@example.com",
+  "password": "super-secret"
+}</pre>
+        <div><strong>Validation Rules:</strong></div>
+        <ul>
+            <li><code>email</code> &mdash; must be a valid email format</li>
+            <li><code>password</code> &mdash; minimum 6 characters</li>
+        </ul>
+        <div><strong>Response 200</strong></div>
+        <pre>{
+  "access_token": "eyJhbGc...",
+  "refresh_token": "...",
+  "user": { "id": "...", "email": "user@example.com", ... }
+}</pre>
+    </div>
+
+    <div class="card">
+        <span class="tag post">POST</span> <code>/auth/login</code>
+        <p>Login with email and password. Returns session data with access token for authenticated API calls.</p>
+        <div><strong>Request</strong> <code>application/json</code></div>
+        <pre>{
+  "email": "user@example.com",
+  "password": "super-secret"
+}</pre>
+        <div><strong>Validation Rules:</strong></div>
+        <ul>
+            <li><code>email</code> &mdash; must be a valid email format</li>
+            <li><code>password</code> &mdash; minimum 6 characters</li>
+        </ul>
+        <div><strong>Response 200</strong></div>
+        <pre>{
+  "access_token": "eyJhbGc...",
+  "refresh_token": "...",
+  "user": { "id": "...", "email": "user@example.com", ... }
+}</pre>
+    </div>
+
+    <div class="info">
+        <strong>💡 Usage:</strong> Copy the <code>access_token</code> from the login/register response and include it in subsequent API requests:<br>
+        <code>Authorization: Bearer &lt;access_token&gt;</code>
+    </div>
+
+    <h2>📦 Torrent Management Endpoints</h2>
+    <p>All torrent endpoints require authentication. Include the JWT access token in the Authorization header.</p>
 
     <div class="card">
         <span class="tag post">POST</span> <code>/api/add-magnet</code>
         <p>Add a torrent using a magnet link. Returns an ID to poll and download.</p>
+        <div><strong>Headers</strong></div>
+        <ul>
+            <li><code>Authorization: Bearer &lt;access_token&gt;</code> &mdash; required</li>
+            <li><code>Content-Type: application/json</code></li>
+        </ul>
         <div><strong>Request</strong> <code>application/json</code></div>
         <pre>{
   "magnet": "magnet:?xt=urn:btih:..."
@@ -36,6 +103,10 @@
     <div class="card">
         <span class="tag post">POST</span> <code>/api/upload-torrent</code>
         <p>Upload a <code>.torrent</code> file. Returns an ID to poll and download.</p>
+        <div><strong>Headers</strong></div>
+        <ul>
+            <li><code>Authorization: Bearer &lt;access_token&gt;</code> &mdash; required</li>
+        </ul>
         <div><strong>Request</strong> <code>multipart/form-data</code></div>
         <ul>
             <li><code>torrent</code> (file) &mdash; required</li>
@@ -49,6 +120,10 @@
     <div class="card">
         <span class="tag get">GET</span> <code>/api/status/:id</code>
         <p>Check progress of a torrent by ID.</p>
+        <div><strong>Headers</strong></div>
+        <ul>
+            <li><code>Authorization: Bearer &lt;access_token&gt;</code> &mdash; required</li>
+        </ul>
         <div><strong>Response 200</strong></div>
         <pre>{
   "id": "string",
@@ -62,6 +137,42 @@
     <div class="card">
         <span class="tag get">GET</span> <code>/api/download/:id</code>
         <p>Downloads a zip of the completed torrent contents. Returns a binary zip file.</p>
+        <div><strong>Headers</strong></div>
+        <ul>
+            <li><code>Authorization: Bearer &lt;access_token&gt;</code> &mdash; required</li>
+        </ul>
+        <div><strong>Response</strong> <code>application/zip</code></div>
+    </div>
+
+    <h2>🧪 Example Workflow</h2>
+    <div class="card">
+        <pre># 1. Register a new user
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# 2. Login to get access token
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# 3. Copy the access_token from response and use it
+TOKEN="eyJhbGc..."
+
+# 4. Add a magnet link
+curl -X POST http://localhost:8080/api/add-magnet \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"magnet":"magnet:?xt=urn:btih:..."}'
+
+# 5. Check torrent status
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/status/&lt;torrent-id&gt;
+
+# 6. Download when completed
+curl -H "Authorization: Bearer $TOKEN" \
+  -L http://localhost:8080/api/download/&lt;torrent-id&gt; \
+  -o myfile.zip</pre>
     </div>
 </body>
 </html>

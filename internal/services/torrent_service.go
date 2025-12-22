@@ -74,6 +74,11 @@ func GetTorrentDownloadPath(id string) (string, error) {
 		return "", core.ErrTorrentIncomplete
 	}
 
-	path := filepath.Join("internal/storage/torrents", info.Name)
+	downloadDir := core.GetDownloadDir()
+	if downloadDir == "" {
+		downloadDir = "internal/storage/torrents"
+	}
+
+	path := filepath.Join(downloadDir, info.Name)
 	return path, nil
 }
